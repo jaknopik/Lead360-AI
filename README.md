@@ -21,3 +21,7 @@ For an HTTPS deployment, configure a TLS reverse proxy, set `LEAD360_SECURE_COOK
 Search currently filters saved records. The assistant uses local keyword matching. Sequences and automations are editable definitions and do not send messages or execute jobs. Live enrichment, AI models, telephony, email delivery, billing, calendar synchronization, and licensed contact data require provider integrations. Verification of email syntax does not establish deliverability.
 
 The server is an initial single-process implementation. Before a public commercial launch, add managed database infrastructure, email verification and password recovery, team authorization, abuse controls, monitoring, backups, and security review. GitHub Pages cannot run the Python server.
+
+## Operating manual
+
+See [Lead360 AI Operating Manual](docs/OPERATING-MANUAL.md) for workflows, setup, administration and troubleshooting.
