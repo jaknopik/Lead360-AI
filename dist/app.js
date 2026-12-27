@@ -69,7 +69,7 @@ async function render(){
  }else if(view==='pipeline'){
   await Promise.all([load('deals'),related()]);if(active!==view)return;
   const stages=['New leads','Contacted','Qualified','Proposal sent','Negotiation','Closed won','Closed lost'];
-  c.innerHTML=heading('Sales Pipeline','Move opportunities by editing their stage.',button('Add deal','data-new="deals"',true))+'<div class="pipeline">'+stages.map(s=>'<div class="stage"><b>'+s+'</b>'+cache.deals.filter(d=>(d.stage||'New leads')===s).map(d=>'<div class="deal"><b>'+esc(d.name)+'</b><p>'+money(d.amount)+'</p><button data-edit="'+d.id+'" data-kind="deals">Edit</button></div>').join('')+'</div>').join('')+'</div>';
+  c.innerHTML=heading('Sales Pipeline','Drag a deal to change its stage, or use Edit.',button('Add deal','data-new="deals"',true))+'<div class="pipeline">'+stages.map(s=>'<div class="stage" data-stage="'+s+'"><b>'+s+'</b>'+cache.deals.filter(d=>(d.stage||'New leads')===s).map(d=>'<div class="deal" draggable="true" data-deal="'+d.id+'"><b>'+esc(d.name)+'</b><p>'+money(d.amount)+'</p><button data-edit="'+d.id+'" data-kind="deals">Edit</button></div>').join('')+'</div>').join('')+'</div>';
  }else if(fields[view]){
   await Promise.all([load(view),related()]);if(active!==view)return;
   const kind=view, cols=fields[kind].filter(k=>!['notes','steps','body','contact_ids','source'].includes(k)).slice(0,6);
@@ -80,7 +80,7 @@ async function render(){
   if(kind==='contacts')document.getElementById('statusFilter').onchange=e=>{stageFilter=e.target.value;drawRows(kind,cols)};
  }else if(view==='assistant'){
   await Promise.all([load('contacts'),load('companies')]);if(active!==view)return;
-  c.innerHTML=heading('Prospect search','Search your saved contacts and companies.')+'<section class="panel"><form id="searchForm" class="formgrid"><label>Search terms<input name="query" placeholder="Manufacturing Minnesota" required></label><button class="primary">Find prospects</button></form><div id="results"></div></section>';
+  c.innerHTML=heading('Prospect search','Search your saved contacts and companies. Keyword search runs locally.')+'<section class="panel"><form id="searchForm" class="formgrid"><label>Search terms<input name="query" placeholder="Manufacturing Minnesota" required></label><button class="primary">Find prospects</button></form><div id="results"></div></section>';
   document.getElementById('searchForm').onsubmit=e=>{e.preventDefault();const words=new FormData(e.target).get('query').toLowerCase().trim().split(/\s+/);const matches=cache.contacts.filter(r=>words.every(w=>(JSON.stringify(r)+' '+display('company_id',r.company_id)+' '+JSON.stringify((cache.companies||[]).find(c=>c.id===r.company_id)||{})).toLowerCase().includes(w)));document.getElementById('results').innerHTML=table('contacts',matches,['name','title','company_id','score'])};
  }else if(view==='audit'){
   const rows=await api('audit');c.innerHTML=heading('Audit Log','Recent workspace changes.')+'<section class="panel">'+rows.map(r=>'<p>'+esc(new Date(r.at*1000).toLocaleString())+' · '+esc(r.action)+' · '+esc(r.target)+'</p>').join('')+(!rows.length?'No activity yet.':'')+'</section>';
@@ -118,6 +118,15 @@ function importCsv(){
  openDialog('<h2>Import contacts</h2><p>Choose a CSV with name and email columns. Optional columns include title, phone, location, source and score. Duplicate emails are skipped.</p><form id="importForm" class="formgrid"><input type="file" name="file" accept=".csv,text/csv" required><div class="actions"><button class="primary">Import</button><button type="button" data-close>Cancel</button></div></form>');
  document.getElementById('importForm').onsubmit=async e=>{e.preventDefault();try{const file=new FormData(e.target).get('file');if(file.size>4900000)throw Error('File is too large');const out=await api('import','POST',{csv:await file.text()});closeDialog();toast(out.added+' imported, '+out.skipped+' skipped');await render()}catch(ex){toast(ex.message)}};
 }
+document.addEventListener('dragstart',e=>{
+ const deal=e.target.closest('[data-deal]');if(deal)e.dataTransfer.setData('text/plain',deal.dataset.deal);
+});
+document.addEventListener('dragover',e=>{if(e.target.closest('[data-stage]'))e.preventDefault()});
+document.addEventListener('drop',async e=>{
+ const stage=e.target.closest('[data-stage]');if(!stage)return;e.preventDefault();
+ const deal=(cache.deals||[]).find(d=>d.id===e.dataTransfer.getData('text/plain'));if(!deal)return;
+ try{await api('deals/'+deal.id,'PUT',{...deal,stage:stage.dataset.stage});await render();toast('Deal moved')}catch(err){toast(err.message)}
+});
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  try{

@@ -31,7 +31,7 @@ class WorkspaceTest(unittest.TestCase):
         cls.tmp.cleanup()
 
     def client(self):
-        return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+        return urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 
     def call(self, client, path, method='GET', data=None):
         req = urllib.request.Request(self.url + path, method=method,
