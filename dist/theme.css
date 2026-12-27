@@ -1,0 +1,25 @@
+:root {
+  color-scheme: dark;
+  color: #e5efff;
+  background: #070a10;
+  --accent: #247cff;
+  --muted: #9aacc6;
+  --line: #253651;
+}
+body { background: #070a10; }
+.sidebar { background: #090f1b; border-right: 1px solid var(--line); }
+.brand span, .link { color: #61a5ff; }
+.sidebar nav button:hover, .sidebar nav button.active { background: #153565; color: #eef6ff; }
+.org { background: #0d182a; border-color: var(--line); }
+.top, .card, .panel, dialog, .deal { background: #101b2c; color: #e5efff; }
+.stage { background: #0b1423; border: 1px solid var(--line); }
+button, input, select, textarea { background: #14243b; color: #e5efff; border-color: #304664; }
+button:hover { background: #1b365b; }
+.primary { background: #1768e8; border-color: #3789ff; color: #fff; }
+.primary:hover { background: #247cff; }
+.bar { background: #1b2b43; }
+.notice, .pill { background: #142c4e; color: #a9d0ff; }
+.error { background: #361923; color: #ffb6c0; }
+.bluehub-link { display: block; width: 100%; margin: 0 0 16px; border-radius: 8px; }
+.bluehub-link img { display: block; width: 200px; max-width: 100%; height: auto; object-fit: contain; }
+.bluehub-link:focus-visible { outline: 3px solid #61a5ff; outline-offset: 3px; }

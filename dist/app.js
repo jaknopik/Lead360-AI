@@ -1,4 +1,5 @@
 const root=document.getElementById('root'), dialog=document.getElementById('dialog');
+const blueHubLogo='<a class="bluehub-link" href="https://blueaihub.tech" target="_blank" rel="noopener noreferrer" aria-label="Visit BlueAIHub"><img src="blueaihub-logo.png" alt="BlueAIHub" width="200" height="100"></a>';
 const fields={
  companies:['name','website','industry','location','employees','revenue','source','notes'],
  contacts:['name','email','phone','title','department','seniority','location','company_id','score','status','suppressed','source','notes'],
@@ -42,6 +43,7 @@ function auth(register=false,err=''){
 }
 function shell(){
  root.innerHTML='<div class="shell"><aside class="sidebar" id="side"><div class="brand">Lead360 <span>AI</span></div><div class="org"><b>'+esc(user.workspace_name)+'</b><br><small>'+esc(user.name)+'</small></div><nav>'+groups.map(([g,items])=>'<label>'+esc(g.toUpperCase())+'</label>'+items.map(([n,k])=>'<button data-nav="'+k+'" class="'+(view===k?'active':'')+'">'+esc(n)+'</button>').join('')).join('')+'</nav></aside><main class="main"><header class="top"><div><button class="menu" data-menu>Menu</button> Workspace / <b>'+esc(view==='dashboard'?'Dashboard':label(view))+'</b></div><button data-logout>Sign out</button></header><section class="content" id="content"></section></main></div>';
+ root.querySelector('.sidebar .brand').insertAdjacentHTML('afterend',blueHubLogo);
  if(browserMode){
   root.querySelector('[data-logout]').textContent='Storage settings';
   root.querySelector('.org').insertAdjacentHTML('beforeend','<br><small>Saved on this device</small>');
